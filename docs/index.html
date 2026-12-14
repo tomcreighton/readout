@@ -28,13 +28,17 @@ code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px}
 <body>
 
 <style>
-header h1{font-size:clamp(64px,12vw,160px);letter-spacing:-.06em;margin-bottom:.15em}
+header h1{font-size:clamp(64px,12vw,160px);letter-spacing:-.06em;margin:0}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;margin-bottom:.4em}
+.dl-btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:12px;background:var(--ink);color:var(--bg);font-size:15px;font-weight:600;text-decoration:none}
+.dl-btn:hover{opacity:.85}
+.dl-btn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .demo{margin-top:28px;border-top:2px solid var(--ink)}
 .dl{font-family:Readout,sans-serif;font-weight:400;letter-spacing:-.03em;font-size:clamp(32px,5.5vw,64px);line-height:1.25;min-height:calc(1.25em + 28px);border-bottom:1px solid var(--line);padding:14px 0;overflow-wrap:anywhere}
 .dl.typing::after{content:"";display:inline-block;width:.06em;height:.8em;margin-left:.04em;background:var(--acc);vertical-align:-.05em}
 </style>
 <header class="band"><div class="wrap">
-  <h1>Readout</h1>
+  <div class="top"><h1>Readout</h1><a class="dl-btn" href="https://github.com/tomcreighton/readout">Download</a></div>
   <p class="mute">A variable font for inline data displays. The underlying value remains readable, searchable and selectable.</p>
   <div class="demo" id="demo"></div>
 </div></header>
@@ -130,9 +134,10 @@ td.n{text-align:right;font-size:20px}
 <style>
 footer{font-size:14px;border-top:1px solid var(--line)}
 footer p{margin:.3em 0}
+footer a{color:inherit}
 </style>
 <footer class="band"><div class="wrap mute">
-  <p>Readout 0.5 by Tom Creighton. SIL Open Font License 1.1. Text glyphs derived from Inter.</p>
+  <p>Readout 0.5 by Tom Creighton. SIL Open Font License 1.1. Text glyphs derived from Inter. Source and downloads available at <a href="https://github.com/tomcreighton/readout">https://github.com/tomcreighton/readout</a>.</p>
 </div></footer>
 
 <script>
