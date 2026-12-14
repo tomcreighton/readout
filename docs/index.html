@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Readout</title>
+<meta name="claude:search" content="Documentation for Readout, a variable font where values like 72% turn into inline gauges: bars, rings, pies and batteries. A demo of four rotating lines shows each style, followed by a specimen, examples in use, and copyable CSS with a feature reference. Looks like a foundry type specimen page.">
+<link rel="stylesheet" href="https://rsms.me/inter/inter.css">
+<style>
+@font-face{font-family:Readout;src:url(fonts/Readout.woff2) format("woff2");font-weight:100 900}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111214);--ink:light-dark(#111214,#f2f2f0);--mute:light-dark(#6b6d72,#9a9ca1);--line:light-dark(#e4e4e2,#2a2c30);--acc:#ff4d1a;--panel:light-dark(#f4f4f2,#1a1b1e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,sans-serif;overflow-x:clip}
+@supports (font-variation-settings:normal){body{font-family:InterVariable,Inter,sans-serif}}
+.g,.r-set,.r-set *{font-family:Readout,sans-serif}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2{font-weight:700;line-height:1.05;margin:0 0 .4em;letter-spacing:-.02em}
+h2{font-size:clamp(24px,3vw,32px)}
+p{max-width:66ch}
+.mute{color:var(--mute)}
+.raw,code{font-feature-settings:'calt' 0}
+code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header h1{font-size:clamp(64px,12vw,160px);letter-spacing:-.06em;margin-bottom:.15em}
+.demo{margin-top:28px;border-top:2px solid var(--ink)}
+.dl{font-family:Readout,sans-serif;font-weight:400;letter-spacing:-.03em;font-size:clamp(32px,5.5vw,64px);line-height:1.25;min-height:calc(1.25em + 28px);border-bottom:1px solid var(--line);padding:14px 0;overflow-wrap:anywhere}
+.dl.typing::after{content:"";display:inline-block;width:.06em;height:.8em;margin-left:.04em;background:var(--acc);vertical-align:-.05em}
+</style>
+<header class="band"><div class="wrap">
+  <h1>Readout</h1>
+  <p class="mute">A variable font for inline data displays. The underlying value remains readable, searchable and selectable.</p>
+  <div class="demo" id="demo"></div>
+</div></header>
+
+<style>
+.spec{background:var(--panel)}
+.rows{display:grid;gap:4px;margin-top:20px}
+.row{display:grid;grid-template-columns:7em minmax(0,1fr);align-items:center;gap:16px;border-top:1px solid var(--line);padding:14px 0}
+.row b{font-weight:600;font-size:15px}
+.row .g{font-size:clamp(26px,4vw,44px);line-height:1.2;overflow-wrap:anywhere}
+@media(max-width:600px){.row{grid-template-columns:1fr;gap:4px}}
+</style>
+<section class="band spec"><div class="wrap">
+  <h2>Styles</h2>
+  <p class="mute">The same string, <span class="raw">0% 10% 25% 33% 50% 67% 90% 100%</span></p>
+  <div class="rows" id="rows"></div>
+</div></section>
+
+<style>
+.ctx{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:clamp(20px,3vw,40px);margin-top:20px}
+.ctx h3{font-size:15px;font-weight:600;margin:0 0 10px;color:var(--mute)}
+table{width:100%;border-collapse:collapse;font-size:16px}
+td,th{text-align:left;padding:10px 0;border-top:1px solid var(--line);vertical-align:middle}
+th{font-weight:600;font-size:14px;color:var(--mute)}
+td.n{text-align:right;font-size:20px}
+.status{font-size:15px;border:1px solid var(--line);border-radius:10px;padding:10px 14px;display:flex;flex-wrap:wrap;gap:6px 22px}
+.status+.status{margin-top:10px}
+</style>
+<section class="band"><div class="wrap">
+  <h2>In use</h2>
+  <div class="ctx r-set">
+    <div>
+      <h3>Project table</h3>
+      <table>
+        <thead><tr><th>Workstream</th><th>Owner</th><th style="text-align:right">Status</th></tr></thead>
+        <tbody>
+          <tr><td>Onboarding flow</td><td>Juno</td><td class="n">88%</td></tr>
+          <tr><td>Portfolio import</td><td>Ravi</td><td class="n">52%</td></tr>
+          <tr><td>Agent permissions</td><td>Margot</td><td class="n">3/8</td></tr>
+          <tr><td>Billing migration</td><td>Otto</td><td class="n">10%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <h3>Status lines</h3>
+      <div class="status" style="font-feature-settings:'ss03'"><span>Phone 18%</span><span>Watch 76%</span><span>Earbuds 100%</span></div>
+      <div class="status" style="font-feature-settings:'ss01'"><span>Effort 3/5</span><span>Risk 1/5</span><span>Confidence 4/5</span></div>
+      <div class="status" style="font-feature-settings:'ss02'"><span>Q1 100%</span><span>Q2 100%</span><span>Q3 75%</span><span>Q4 25%</span></div>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.use{background:var(--panel)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:clamp(20px,3vw,48px);margin-top:20px}
+.code{position:relative;margin:0 0 16px}
+.code pre{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:16px 84px 16px 16px;margin:0;overflow-x:auto;line-height:1.5}
+.copy{position:absolute;top:8px;right:8px;font:inherit;font-size:14px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:9px;min-height:36px;padding:0 12px;cursor:pointer}
+.feat td{font-size:15px}
+.feat td:first-child{width:7.5em}
+</style>
+<section class="band use"><div class="wrap">
+  <h2>Use it</h2>
+  <div class="cols">
+    <div>
+      <div class="code"><button class="copy" data-for="css">Copy</button><pre id="css">@font-face {
+  font-family: "Readout";
+  src: url("Readout[wght].woff2") format("woff2");
+  font-weight: 100 900;
+}
+.readout { font-family: "Readout", sans-serif; }
+.readout.ring    { font-feature-settings: "ss01"; }
+.readout.pie     { font-feature-settings: "ss02"; }
+.readout.battery { font-feature-settings: "ss03"; }</pre></div>
+      <div class="code"><button class="copy" data-for="html">Copy</button><pre id="html">&lt;p&gt;Upload progress &lt;span class="readout"&gt;72%&lt;/span&gt;&lt;/p&gt;</pre></div>
+    </div>
+    <div>
+      <table class="feat">
+        <thead><tr><th>Feature</th><th>Effect</th></tr></thead>
+        <tbody>
+          <tr><td><code>calt</code></td><td>Values and fractions become bar gauges. On by default.</td></tr>
+          <tr><td><code>ss01</code></td><td>Ring</td></tr>
+          <tr><td><code>ss02</code></td><td>Pie</td></tr>
+          <tr><td><code>ss03</code></td><td>Battery</td></tr>
+          <tr><td><code>wght</code></td><td>100 to 900</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div></section>
+
+
+<style>
+footer{font-size:14px;border-top:1px solid var(--line)}
+footer p{margin:.3em 0}
+</style>
+<footer class="band"><div class="wrap mute">
+  <p>Readout 0.5 by Tom Creighton. SIL Open Font License 1.1. Text glyphs derived from Inter.</p>
+</div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const styles=[['Bar',''],['Ring','ss01'],['Pie','ss02'],['Battery','ss03']];
+const feat=f=>f?`'${f}' 1`:'normal';
+
+const samples=[
+  ['','Upload progress 72%','Exporting 38%','Syncing 91%','Install 14%'],
+  ['ss01','Storage used 64%','Milestones 3/4','Test coverage 87%','Quota used 22%'],
+  ['ss02','Budget spent 45%','Survey replies 2/3','Market share 28%','Tasks done 9/12'],
+  ['ss03','Full charge 84% 12min','Phone 18% 2h left','Watch 76% 9h left','Laptop 52% 3h left'],
+];
+const demo=$('#demo');
+demo.innerHTML=samples.map(([f,first])=>`<div class="dl" style="font-feature-settings:'calt' 1${f?`,'${f}' 1`:''}">${first}</div>`).join('');
+const lines=[...demo.children];
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  // one line at a time, top to bottom: erase, type the next example, pause, move on
+  const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+  const GAP=4000, TYPE=90, ERASE=40;
+  const next=lines.map(()=>0);
+  (async()=>{
+    await sleep(GAP);
+    for(let i=0;;i=(i+1)%lines.length){
+      const el=lines[i], list=samples[i].slice(1);
+      el.classList.add('typing');
+      for(let n=el.textContent.length;n>0;n--){el.textContent=el.textContent.slice(0,n-1);await sleep(ERASE)}
+      await sleep(300);
+      next[i]=(next[i]+1)%list.length;
+      const s=list[next[i]];
+      for(let n=1;n<=s.length;n++){el.textContent=s.slice(0,n);await sleep(TYPE)}
+      await sleep(600);
+      el.classList.remove('typing');
+      await sleep(GAP);
+    }
+  })();
+}
+
+const vals='0% 10% 25% 33% 50% 67% 90% 100%';
+$('#rows').innerHTML=styles.map(([n,f])=>`<div class="row"><b>${n}${f?` <span class="mute">${f}</span>`:''}</b><div class="g" style="font-feature-settings:${feat(f)}">${vals}</div></div>`).join('');
+
+document.querySelectorAll('.copy').forEach(b=>b.addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText($('#'+b.dataset.for).textContent);b.textContent='Copied'}catch(e){b.textContent='Select and copy'}
+  setTimeout(()=>b.textContent='Copy',1600);
+}));
+}
+</script>
+</body>
+</html>

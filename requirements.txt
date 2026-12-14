@@ -1,0 +1,2 @@
+fonttools[woff]>=4.60
+uharfbuzz>=0.40
