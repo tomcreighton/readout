@@ -34,7 +34,11 @@ header h1{font-size:clamp(64px,12vw,160px);letter-spacing:-.06em;margin:0}
 .dl-btn:hover{opacity:.85}
 .dl-btn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .demo{margin-top:28px;border-top:2px solid var(--ink)}
-.dl{font-family:Readout,sans-serif;font-weight:400;letter-spacing:-.03em;font-size:clamp(32px,5.5vw,64px);line-height:1.25;min-height:calc(1.25em + 28px);border-bottom:1px solid var(--line);padding:14px 0;overflow-wrap:anywhere}
+.dl{font-family:Readout,sans-serif;font-weight:400;letter-spacing:-.03em;font-size:clamp(30px,5vw,52px);line-height:1.25;min-height:calc(1.25em + 28px);border-bottom:1px solid var(--line);padding:14px 0;overflow-wrap:anywhere}
+.dl:last-child{border-bottom:0}
+.dl .v{transition:opacity .2s,color .4s}
+.dl .v.raw{font-feature-settings:'calt' 0;color:var(--acc)}
+.dl .v.hide{opacity:0}
 .dl.typing::after{content:"";display:inline-block;width:.06em;height:.8em;margin-left:.04em;background:var(--acc);vertical-align:-.05em}
 </style>
 <header class="band"><div class="wrap">
@@ -147,31 +151,47 @@ const styles=[['Bar',''],['Ring','ss01'],['Pie','ss02'],['Battery','ss03']];
 const feat=f=>f?`'${f}' 1`:'normal';
 
 const samples=[
-  ['','Upload progress 72%','Exporting 38%','Syncing 91%','Install 14%'],
+  ['','Upload progress 72%','Exporting 38%','Syncing 57%','Install 14%'],
   ['ss01','Storage used 64%','Milestones 3/4','Test coverage 87%','Quota used 22%'],
   ['ss02','Budget spent 45%','Survey replies 2/3','Market share 28%','Tasks done 9/12'],
   ['ss03','Full charge 84% 12min','Phone 18% 2h left','Watch 76% 9h left','Laptop 52% 3h left'],
 ];
 const demo=$('#demo');
-demo.innerHTML=samples.map(([f,first])=>`<div class="dl" style="font-feature-settings:'calt' 1${f?`,'${f}' 1`:''}">${first}</div>`).join('');
-const lines=[...demo.children];
+// each line is three spans so the value can be shown raw, then shaped
+const split=t=>{const m=t.match(/\d+(?:\.\d+)?%|\d+\/\d+/);return[t.slice(0,m.index),m[0],t.slice(m.index+m[0].length)]};
+demo.innerHTML=samples.map(([f])=>`<div class="dl" style="font-feature-settings:'calt' 1${f?`,'${f}' 1`:''}"><span></span><span class="v"></span><span></span></div>`).join('');
+const lines=[...demo.children].map((el,i)=>{
+  const [p,v,q]=el.children,[a,b,c]=split(samples[i][1]);
+  p.textContent=a;v.textContent=b;q.textContent=c;
+  return {el,p,v,q};
+});
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
-  // one line at a time, top to bottom: erase, type the next example, pause, move on
+  // one line at a time: the line is erased (the gauge goes in one keystroke,
+  // as the single glyph it is), retyped with the number in plain digits,
+  // then the number becomes the gauge
   const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-  const GAP=4000, TYPE=90, ERASE=40;
+  const GAP=4000, TYPE=90, ERASE=40, FADE=200;
+  const swap=async(L,raw)=>{L.v.classList.add('hide');await sleep(FADE);L.v.classList.toggle('raw',raw);L.v.classList.remove('hide');await sleep(FADE)};
   const next=lines.map(()=>0);
   (async()=>{
     await sleep(GAP);
     for(let i=0;;i=(i+1)%lines.length){
-      const el=lines[i], list=samples[i].slice(1);
-      el.classList.add('typing');
-      for(let n=el.textContent.length;n>0;n--){el.textContent=el.textContent.slice(0,n-1);await sleep(ERASE)}
+      const L=lines[i], list=samples[i].slice(1);
+      L.el.classList.add('typing');
+      for(let n=L.q.textContent.length;n>0;n--){L.q.textContent=L.q.textContent.slice(0,n-1);await sleep(ERASE)}
+      L.v.textContent='';L.v.classList.add('raw');await sleep(ERASE*3);
+      for(let n=L.p.textContent.length;n>0;n--){L.p.textContent=L.p.textContent.slice(0,n-1);await sleep(ERASE)}
       await sleep(300);
       next[i]=(next[i]+1)%list.length;
-      const s=list[next[i]];
-      for(let n=1;n<=s.length;n++){el.textContent=s.slice(0,n);await sleep(TYPE)}
-      await sleep(600);
-      el.classList.remove('typing');
+      const parts=split(list[next[i]]);
+      const type=async(span,t)=>{for(let n=1;n<=t.length;n++){span.textContent=t.slice(0,n);await sleep(TYPE)}};
+      await type(L.p,parts[0]);
+      await type(L.v,parts[1]);
+      // the value becomes the gauge as soon as it is complete; typing carries on meanwhile
+      const shaped=(async()=>{await sleep(120);await swap(L,false)})();
+      await type(L.q,parts[2]);
+      await shaped;
+      L.el.classList.remove('typing');
       await sleep(GAP);
     }
   })();
