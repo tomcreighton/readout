@@ -12,8 +12,8 @@ Shaping (GSUB)
           0.04% → 1). Up to four decimal places. Blocked when the value is
           preceded by a digit, . , / or a sign (+ - − ± –).
   ss01  : ring       ss02 : pie       ss03 : battery
-  COLR  : (v1, "Readout Color" only) rings and pies draw a full backing at
-          BACKING_ALPHA of the text colour. "Readout" has no colour table.
+  COLR  : (v0, "Readout Color" only) rings and pies draw a backing in palette
+          entry 0 (BACKING_V0); CSS can override it. "Readout" has no colour table.
           Fractions n/d (d ≤ 12) shape the same way: 3/7 → 43.
 
 Geometry, per master
@@ -47,7 +47,7 @@ STROKE_RATIO = 0.8      # × stem of lowercase l
 GAP_SCALE = 1.5
 RING_CORNER = 0.25      # ring corner fillet radius, × S
 GAUGE_DROP = 0.015      # gauges sit this much below the cap-height centre, × cap height
-BACKING_ALPHA = 0.2     # COLRv1 backing behind rings and pies, × text colour
+BACKING_V0 = (0.0, 0.0, 0.0, 0.2)   # COLRv0 backing colour (RGBA), palette entry 0
 # weight → gap factor. 300/400/700 tuned by eye; the rest hold the absolute
 # gap near 200–250 units so thin weights keep air and black has room to fill.
 MASTERS = {100: 3.6, 200: 1.9, 300: 1.3, 400: 1.0, 500: 0.86, 600: 0.77, 700: 0.7, 800: 0.6, 900: 0.52}
@@ -339,7 +339,7 @@ def main():
     for st in STYLES:
         for v in range(101):
             add_glyph(f"{st}_{v}", {w: D[w][st](v / 100) for w in MASTERS})
-    # plain-outline copies for the colour layers: COLRv1 paints point at these,
+    # plain-outline copies for the colour layers: COLR layers point at these,
     # never at a glyph that has its own colour record (CoreText fills the bounding
     # box instead of the outline when a layer points at a colour glyph)
     for st in ("ring", "pie"):
@@ -381,22 +381,19 @@ def main():
     vf["head"].fontRevision = VERSION
     vf["head"].modified = timestampSinceEpoch(time.time())
 
-    # colour (COLRv1): rings and pies get a backing at BACKING_ALPHA of the text
-    # colour. Layers use the plain .back / .fill outline glyphs. Without COLRv1 support the plain
-    # glyph renders and the backing simply isn't there.
+    # colour (COLRv0): rings and pies get a backing behind the value. The back
+    # layer uses palette entry 0 (BACKING_V0, replaceable from CSS with
+    # @font-palette-values / override-colors); the fill uses the text colour.
+    # COLRv0 only: Safari and iOS draw any COLRv1 data as boxes, and v0 is
+    # supported by every current browser. Layers use the plain .back / .fill
+    # outline glyphs, never a glyph that has its own colour record.
     from fontTools.colorLib.builder import buildCOLR, buildCPAL
-    from fontTools.ttLib.tables import otTables as ot
     FG = 0xFFFF                                     # palette index for the text colour
-    layer = lambda glyph, alpha: {"Format": ot.PaintFormat.PaintGlyph, "Glyph": glyph,
-                                  "Paint": {"Format": ot.PaintFormat.PaintSolid, "PaletteIndex": FG, "Alpha": alpha}}
-    colour = {}
+    v0 = {}
     for st in ("ring", "pie"):
         for v in range(101):
-            layers = [layer(f"{st}.back", BACKING_ALPHA)]
-            if v > 0:
-                layers.append(layer(f"{st}_{v}.fill", 1.0))
-            colour[f"{st}_{v}"] = {"Format": ot.PaintFormat.PaintColrLayers, "Layers": layers}
-    vf["COLR"] = buildCOLR(colour, version=1, glyphMap=vf.getReverseGlyphMap())
+            v0[f"{st}_{v}"] = [(f"{st}.back", 0)] + ([(f"{st}_{v}.fill", FG)] if v > 0 else [])
+    vf["COLR"] = buildCOLR(v0, version=0, glyphMap=vf.getReverseGlyphMap())
 
     # drop Inter glyphs only its replaced features could reach
     from fontTools import subset
@@ -408,13 +405,10 @@ def main():
     sub.populate(unicodes=vf.getBestCmap().keys())
     sub.subset(vf)
     vf["OS/2"].recalcAvgCharWidth(vf)
-    # a palette nothing references (the subsetter drops it), but renderers
-    # such as FreeType only read COLR when a CPAL table is present
-    vf["CPAL"] = buildCPAL([[(0.0, 0.0, 0.0, 1.0)]])
+    # the palette (re-added: the subsetter drops it). Entry 0 is the COLRv0 backing.
+    vf["CPAL"] = buildCPAL([[BACKING_V0]])
 
-    # Two fonts. "Readout Color" keeps the COLRv1 backing; "Readout" has no colour
-    # table, because renderers without COLRv1 (Safari, iOS) draw colour glyphs as
-    # boxes instead of falling back to the outlines.
+    # Two fonts: "Readout Color" with the backing, "Readout" with no colour table.
     def save(font, family, stem):
         out = os.path.join(ROOT, f"fonts/variable/{stem}[wght].ttf")
         font.flavor = None
