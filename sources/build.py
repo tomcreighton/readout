@@ -339,6 +339,13 @@ def main():
     for st in STYLES:
         for v in range(101):
             add_glyph(f"{st}_{v}", {w: D[w][st](v / 100) for w in MASTERS})
+    # plain-outline copies for the colour layers: COLRv1 paints point at these,
+    # never at a glyph that has its own colour record (CoreText fills the bounding
+    # box instead of the outline when a layer points at a colour glyph)
+    for st in ("ring", "pie"):
+        add_glyph(f"{st}.back", {w: D[w][st](1.0) for w in MASTERS})
+        for v in range(1, 101):
+            add_glyph(f"{st}_{v}.fill", {w: D[w][st](v / 100) for w in MASTERS})
     for mark in ("dz", "dn"):                       # hidden decimals: empty, zero width
         add_glyph(mark, {w: (0, []) for w in MASTERS})
 
@@ -374,9 +381,8 @@ def main():
     vf["head"].fontRevision = VERSION
     vf["head"].modified = timestampSinceEpoch(time.time())
 
-    # colour (COLRv1): rings and pies get a backing at 40% of the text colour.
-    # The full ring / disc (the _100 glyph) is the backing; the value glyph's own
-    # outline draws on top at full strength. Without COLRv1 support the plain
+    # colour (COLRv1): rings and pies get a backing at BACKING_ALPHA of the text
+    # colour. Layers use the plain .back / .fill outline glyphs. Without COLRv1 support the plain
     # glyph renders and the backing simply isn't there.
     from fontTools.colorLib.builder import buildCOLR, buildCPAL
     from fontTools.ttLib.tables import otTables as ot
@@ -386,9 +392,9 @@ def main():
     colour = {}
     for st in ("ring", "pie"):
         for v in range(101):
-            layers = [layer(f"{st}_100", BACKING_ALPHA)]
+            layers = [layer(f"{st}.back", BACKING_ALPHA)]
             if v > 0:
-                layers.append(layer(f"{st}_{v}", 1.0))
+                layers.append(layer(f"{st}_{v}.fill", 1.0))
             colour[f"{st}_{v}"] = {"Format": ot.PaintFormat.PaintColrLayers, "Layers": layers}
     vf["COLR"] = buildCOLR(colour, version=1, glyphMap=vf.getReverseGlyphMap())
 
