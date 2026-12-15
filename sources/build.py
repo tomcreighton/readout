@@ -12,8 +12,8 @@ Shaping (GSUB)
           0.04% → 1). Up to four decimal places. Blocked when the value is
           preceded by a digit, . , / or a sign (+ - − ± –).
   ss01  : ring       ss02 : pie       ss03 : battery
-  COLR  : (v1) rings and pies draw a full backing at 20% of the text colour;
-          renderers without COLRv1 (Safari) show the plain glyph
+  COLR  : (v1, "Readout Color" only) rings and pies draw a full backing at
+          BACKING_ALPHA of the text colour. "Readout" has no colour table.
           Fractions n/d (d ≤ 12) shape the same way: 3/7 → 43.
 
 Geometry, per master
@@ -412,13 +412,36 @@ def main():
     # such as FreeType only read COLR when a CPAL table is present
     vf["CPAL"] = buildCPAL([[(0.0, 0.0, 0.0, 1.0)]])
 
-    out = os.path.join(ROOT, f"fonts/variable/{FAMILY}[wght].ttf")
-    vf.flavor = None
-    vf.save(out)
-    vf.flavor = "woff2"
-    vf.save(os.path.join(ROOT, f"fonts/webfonts/{FAMILY}[wght].woff2"))
-    vf.save(os.path.join(ROOT, f"docs/fonts/{FAMILY}.woff2"))   # served by the docs page
-    print(out, len(order), "glyphs")
+    # Two fonts. "Readout Color" keeps the COLRv1 backing; "Readout" has no colour
+    # table, because renderers without COLRv1 (Safari, iOS) draw colour glyphs as
+    # boxes instead of falling back to the outlines.
+    def save(font, family, stem):
+        out = os.path.join(ROOT, f"fonts/variable/{stem}[wght].ttf")
+        font.flavor = None
+        font.save(out)
+        font.flavor = "woff2"
+        font.save(os.path.join(ROOT, f"fonts/webfonts/{stem}[wght].woff2"))
+        font.save(os.path.join(ROOT, f"docs/fonts/{stem}.woff2"))   # served by the docs page
+        print(out, len(font.getGlyphOrder()), "glyphs")
+
+    def rename(font, family, ps):
+        nm = font["name"]
+        for nid, text in {1: family, 4: family, 6: f"{ps}-Variable", 25: ps,
+                          3: f"{VERSION:.3f};NONE;{ps}-Variable"}.items():
+            nm.removeNames(nameID=nid)
+            nm.setName(text, nid, 3, 1, 0x409)
+
+    import io
+    buf = io.BytesIO(); vf.flavor = None; vf.save(buf)
+    colour = TTFont(io.BytesIO(buf.getvalue()))
+    rename(colour, f"{FAMILY} Color", f"{FAMILY}Color")
+    save(colour, f"{FAMILY} Color", f"{FAMILY}Color")
+
+    del vf["COLR"], vf["CPAL"]
+    sub = subset.Subsetter(opt)                      # drop the colour-only layer glyphs
+    sub.populate(unicodes=vf.getBestCmap().keys())
+    sub.subset(vf)
+    save(vf, FAMILY, FAMILY)
 
 
 if __name__ == "__main__":

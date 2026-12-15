@@ -7,13 +7,17 @@
 <meta name="claude:search" content="Documentation for Readout, a variable font where values like 72% turn into inline gauges: bars, rings, pies and batteries. A demo of four rotating lines shows each style, followed by a specimen, examples in use, and copyable CSS with a feature reference. Looks like a foundry type specimen page.">
 <link rel="stylesheet" href="https://rsms.me/inter/inter.css">
 <style>
-@font-face{font-family:Readout;src:url(fonts/Readout.woff2) format("woff2");font-weight:100 900}
+@font-face{font-family:Readout;src:url(fonts/Readout.woff2?v=0.5.1) format("woff2");font-weight:100 900}
+@font-face{font-family:"Readout Color";src:url(fonts/ReadoutColor.woff2?v=0.5.1) format("woff2");font-weight:100 900}
+:root{--rf:Readout}
+/* only browsers that draw COLRv1 get the colour build; Safari skips this block */
+@supports font-tech(color-COLRv1){:root{--rf:"Readout Color",Readout}}
 :root{color-scheme:light dark;--bg:light-dark(#fff,#111214);--ink:light-dark(#111214,#f2f2f0);--mute:light-dark(#6b6d72,#9a9ca1);--line:light-dark(#e4e4e2,#2a2c30);--acc:#ff4d1a;--panel:light-dark(#f4f4f2,#1a1b1e)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,sans-serif;overflow-x:clip}
 @supports (font-variation-settings:normal){body{font-family:InterVariable,Inter,sans-serif}}
-.g,.r-set,.r-set *{font-family:Readout,sans-serif}
+.g,.r-set,.r-set *{font-family:var(--rf),sans-serif}
 .band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
 h1,h2{font-weight:700;line-height:1.05;margin:0 0 .4em;letter-spacing:-.02em}
@@ -34,7 +38,7 @@ header h1{font-size:clamp(64px,12vw,160px);letter-spacing:-.06em;margin:0}
 .dl-btn:hover{opacity:.85}
 .dl-btn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .demo{margin-top:28px;border-top:2px solid var(--ink)}
-.dl{font-family:Readout,sans-serif;font-weight:400;letter-spacing:-.03em;font-size:clamp(30px,5vw,52px);line-height:1.25;min-height:calc(1.25em + 28px);border-bottom:1px solid var(--line);padding:14px 0;overflow-wrap:anywhere}
+.dl{font-family:var(--rf),sans-serif;font-weight:400;letter-spacing:-.03em;font-size:clamp(30px,5vw,52px);line-height:1.25;min-height:calc(1.25em + 28px);border-bottom:1px solid var(--line);padding:14px 0;overflow-wrap:anywhere}
 .dl:last-child{border-bottom:0}
 .dl .v{transition:opacity .2s,color .4s}
 .dl .v.raw{font-feature-settings:'calt' 0;color:var(--acc)}
